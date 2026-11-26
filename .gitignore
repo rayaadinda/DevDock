@@ -1,0 +1,31 @@
+# Rust / Cargo
+/target
+**/*.rs.bk
+*.pdb
+
+# Logs & local config
+*.log
+devdock.local.toml
+.env
+.env.local
+.env.*.local
+
+# Editors & IDEs
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Agents & skills
+/.agents/
+/skills-lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,15 @@
+[package]
+name = "devdock-taskbar"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+devdock-core = { path = "../core" }
+tray-icon.workspace = true
+muda.workspace = true
+raw-window-handle.workspace = true
+async-channel.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+windows.workspace = true

@@ -1,0 +1,81 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/runtime",
+    "crates/taskbar",
+    "crates/services",
+    "crates/logs",
+    "crates/flyout",
+    "crates/app",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+
+[workspace.dependencies]
+gpui-kit = "0.10.0"
+tray-icon = "0.26.1"
+muda = "0.21.2"
+raw-window-handle = "0.6.2"
+async-channel = "2.5.0"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "process", "io-util", "time", "sync", "macros", "fs"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+toml = "1.2.1"
+regex = "1.13.2"
+reqwest = "0.13.5"
+sysinfo = "0.40.4"
+arboard = "3.7.0"
+anyhow = "1.0.104"
+thiserror = "2.0.21"
+dirs = "7.0.0"
+chrono = { version = "0.4.45", features = ["serde"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.dev]
+debug = 0
+strip = "debuginfo"
+incremental = false
+
+[profile.dev.build-override]
+debug = 0
+strip = "debuginfo"
+
+[profile.test]
+debug = 0
+strip = "debuginfo"
+incremental = false
+
+[profile.test.build-override]
+debug = 0
+strip = "debuginfo"
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1

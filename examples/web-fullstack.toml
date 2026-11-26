@@ -1,0 +1,114 @@
+name = "Full-Stack Web & Mobile"
+theme = "System"
+global_hotkey_enabled = true
+crash_notifications = true
+
+[taskbar]
+display_style = "LabelAndMetric"
+x_offset_px = 12
+max_pills = 4
+show_total_ram = true
+strip_enabled = true
+
+[[groups]]
+id = "data"
+name = "Data"
+pin_to_taskbar = true
+
+[[groups]]
+id = "app"
+name = "App Services"
+pin_to_taskbar = true
+
+[[services]]
+id = "postgres"
+name = "PostgreSQL"
+group = "data"
+mode = "monitor_only"
+ports = [5432]
+
+[services.health_check]
+type = "tcp_port"
+port = 5432
+
+[services.taskbar]
+pinned = true
+short_label = "DB"
+metric = "Port"
+
+[[services]]
+id = "api"
+name = "Backend API"
+group = "app"
+mode = "managed"
+command = "dotnet"
+args = ["run"]
+cwd = "./api"
+ports = [8080]
+depends_on = ["postgres"]
+auto_start = true
+
+[services.health_check]
+type = "http"
+url = "http://127.0.0.1:8080/health"
+expected_status = 200
+
+[services.url_source]
+type = "static"
+url = "http://127.0.0.1:8080/swagger"
+
+[services.taskbar]
+pinned = true
+short_label = "API"
+metric = "Port"
+
+[[services.quick_actions]]
+label = "Open Swagger"
+[services.quick_actions.kind]
+type = "open_url"
+url = "http://127.0.0.1:8080/swagger"
+
+[[services]]
+id = "metro"
+name = "Metro Bundler"
+group = "app"
+mode = "managed"
+command = "npx"
+args = ["react-native", "start"]
+cwd = "./mobile"
+ports = [8081]
+auto_start = true
+
+[services.health_check]
+type = "tcp_port"
+port = 8081
+
+[services.taskbar]
+pinned = true
+short_label = "Metro"
+metric = "Port"
+
+[[services.quick_actions]]
+label = "Reload (r)"
+[services.quick_actions.kind]
+type = "stdin"
+input = "r\n"
+
+[[services]]
+id = "tunnel"
+name = "ngrok Tunnel"
+group = "app"
+mode = "managed"
+command = "ngrok"
+args = ["http", "8080"]
+ports = [4040]
+depends_on = ["api"]
+
+[services.url_source]
+type = "ngrok_api"
+api_url = "http://127.0.0.1:4040/api/tunnels"
+
+[services.taskbar]
+pinned = true
+short_label = "Tunnel"
+metric = "Latency"

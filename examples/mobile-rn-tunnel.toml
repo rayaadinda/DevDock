@@ -1,0 +1,61 @@
+name = "React Native + Tunnel"
+theme = "System"
+global_hotkey_enabled = true
+crash_notifications = true
+
+[taskbar]
+display_style = "LabelAndMetric"
+x_offset_px = 12
+max_pills = 4
+show_total_ram = false
+strip_enabled = true
+
+[[services]]
+id = "metro"
+name = "Metro Bundler"
+mode = "managed"
+command = "npx"
+args = ["react-native", "start"]
+cwd = "./mobile"
+ports = [8081]
+auto_start = true
+
+[services.health_check]
+type = "tcp_port"
+port = 8081
+
+[services.taskbar]
+pinned = true
+short_label = "Metro"
+metric = "Port"
+
+[[services.quick_actions]]
+label = "Reload (r)"
+[services.quick_actions.kind]
+type = "stdin"
+input = "r\n"
+
+[[services.quick_actions]]
+label = "Dev menu (d)"
+[services.quick_actions.kind]
+type = "stdin"
+input = "d\n"
+
+[[services]]
+id = "tunnel"
+name = "ngrok Tunnel"
+mode = "managed"
+command = "ngrok"
+args = ["http", "8081"]
+ports = [4040]
+depends_on = ["metro"]
+
+[services.url_source]
+type = "ngrok_api"
+api_url = "http://127.0.0.1:4040/api/tunnels"
+
+[services.taskbar]
+pinned = true
+short_label = "Tunnel"
+metric = "Latency"
+middle_click = "CopyUrl"

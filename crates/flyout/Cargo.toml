@@ -1,0 +1,12 @@
+[package]
+name = "devdock-flyout"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+devdock-core = { path = "../core" }
+gpui-kit.workspace = true
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }

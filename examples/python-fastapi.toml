@@ -1,0 +1,51 @@
+name = "Python FastAPI + Worker"
+theme = "System"
+global_hotkey_enabled = true
+crash_notifications = true
+
+[taskbar]
+display_style = "LabelAndMetric"
+x_offset_px = 12
+max_pills = 4
+show_total_ram = true
+strip_enabled = true
+
+[[services]]
+id = "redis"
+name = "Redis"
+mode = "monitor_only"
+ports = [6379]
+
+[services.health_check]
+type = "tcp_port"
+port = 6379
+
+[services.taskbar]
+pinned = true
+short_label = "Redis"
+metric = "Port"
+
+[[services]]
+id = "fastapi"
+name = "FastAPI App"
+mode = "managed"
+command = "uvicorn"
+args = ["app.main:app", "--reload", "--port", "8000"]
+cwd = "./backend"
+ports = [8000]
+depends_on = ["redis"]
+auto_start = true
+
+[services.health_check]
+type = "http"
+url = "http://127.0.0.1:8000/health"
+expected_status = 200
+
+[services.url_source]
+type = "static"
+url = "http://127.0.0.1:8000/docs"
+
+[services.taskbar]
+pinned = true
+short_label = "API"
+metric = "Port"

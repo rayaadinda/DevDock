@@ -1,0 +1,69 @@
+name = ".NET Microservices & Gateway"
+theme = "System"
+global_hotkey_enabled = true
+crash_notifications = true
+
+[taskbar]
+display_style = "LabelAndMetric"
+x_offset_px = 12
+max_pills = 4
+show_total_ram = true
+strip_enabled = true
+
+[[groups]]
+id = "grpc"
+name = "API"
+pin_to_taskbar = true
+
+[[services]]
+id = "auth-grpc"
+name = "Auth gRPC"
+group = "grpc"
+mode = "managed"
+command = "dotnet"
+args = ["run", "--project", "./src/Auth.Grpc"]
+ports = [7001]
+auto_start = true
+
+[services.health_check]
+type = "tcp_port"
+port = 7001
+
+[[services]]
+id = "billing-grpc"
+name = "Billing gRPC"
+group = "grpc"
+mode = "managed"
+command = "dotnet"
+args = ["run", "--project", "./src/Billing.Grpc"]
+ports = [7002]
+auto_start = true
+
+[services.health_check]
+type = "tcp_port"
+port = 7002
+
+[[services]]
+id = "gateway"
+name = "HTTP Gateway"
+group = "grpc"
+mode = "managed"
+command = "dotnet"
+args = ["run", "--project", "./src/Gateway.Api"]
+ports = [7041]
+depends_on = ["auth-grpc", "billing-grpc"]
+auto_start = true
+
+[services.health_check]
+type = "http"
+url = "http://127.0.0.1:7041/health"
+expected_status = 200
+
+[services.url_source]
+type = "static"
+url = "http://127.0.0.1:7041/swagger"
+
+[services.taskbar]
+pinned = true
+short_label = "Gateway"
+metric = "Port"
