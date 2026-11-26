@@ -1,0 +1,95 @@
+name: Windows Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (defaults to Cargo.toml workspace version)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace tests
+        run: cargo test --workspace
+
+      - name: Determine release version
+        id: version
+        shell: pwsh
+        run: |
+          $ver = "${{ github.event.inputs.version }}"
+          if (-not $ver -and "${{ github.ref }}".StartsWith("refs/tags/v")) {
+            $ver = "${{ github.ref_name }}".TrimStart("v")
+          }
+          if (-not $ver) {
+            $cargoToml = Get-Content -Path "Cargo.toml" -Raw
+            if ($cargoToml -match '(?ms)\[workspace\.package\].*?^version\s*=\s*"([^"]+)"') {
+              $ver = $Matches[1]
+            } else {
+              throw "Failed to determine version from Cargo.toml"
+            }
+          }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Using release version: $ver"
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build installer and portable archive
+        shell: pwsh
+        run: pwsh -File scripts/build-installer.ps1 -Version "${{ steps.version.outputs.version }}"
+
+      - name: Verify release assets and checksums
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.version }}"
+          $setup = "dist/DevDock-v$ver-windows-x64-setup.exe"
+          $portable = "dist/DevDock-v$ver-windows-x64-portable.zip"
+          if (-not (Test-Path $setup)) { throw "Missing $setup" }
+          if (-not (Test-Path $portable)) { throw "Missing $portable" }
+
+          $hashes = Get-ChildItem -Path "dist" -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $hashes | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding utf8
+          Get-Content "dist/SHA256SUMS.txt"
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: devdock-windows-x64-v${{ steps.version.outputs.version }}
+          path: dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

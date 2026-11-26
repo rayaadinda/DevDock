@@ -13,9 +13,10 @@ use devdock_core::{
 use devdock_logs::{LogPanelAction, LogPanelView};
 use devdock_runtime::RuntimeHandle;
 use devdock_services::{
-    DiscoverSheetView, GroupFilter, ServiceEditorView, ServiceTableAction, ServiceTableProps,
-    SortColumn, SortDirection, build_row_view_models, confirm_kill_external_process,
-    confirm_remove_service, filter_and_sort_rows, render_empty_state, render_service_table,
+    DiscoverSheetView, GroupFilter, ServiceEditorView, ServiceTableAction,
+    ServiceTableActionHandler, ServiceTableProps, SortColumn, SortDirection, build_row_view_models,
+    confirm_kill_external_process, confirm_remove_service, filter_and_sort_rows,
+    render_empty_state, render_service_table,
 };
 use devdock_taskbar::{
     NativeWindowHandle, TaskbarController, hide_window, is_start_with_windows_enabled,
@@ -51,6 +52,8 @@ use crate::actions::{
     CycleTheme, DiscoverServices, FocusLogsSearch, HideWindow, NewService, SHELL_KEY_CONTEXT,
     StartAllServices, StopAllServices,
 };
+
+type DialogSubmitCallback = Rc<dyn Fn(&mut Window, &mut App) -> bool>;
 
 /// Top-level navigation destinations inside the DevDock workspace sidebar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -665,7 +668,7 @@ impl ShellView {
         window.open_dialog(cx, move |dialog, _, _| {
             let input_ref = path_input.clone();
             let weak_ok = weak.clone();
-            let submit: Rc<dyn Fn(&mut Window, &mut App) -> bool> = Rc::new(move |window, cx| {
+            let submit: DialogSubmitCallback = Rc::new(move |window, cx| {
                 let raw = input_ref.read(cx).value().trim().to_string();
                 if raw.is_empty() {
                     return false;
@@ -746,7 +749,7 @@ impl ShellView {
         window.open_dialog(cx, move |dialog, _, _| {
             let input_ref = path_input.clone();
             let cfg = config_clone.clone();
-            let submit: Rc<dyn Fn(&mut Window, &mut App) -> bool> = Rc::new(move |window, cx| {
+            let submit: DialogSubmitCallback = Rc::new(move |window, cx| {
                 let raw = input_ref.read(cx).value().trim().to_string();
                 if raw.is_empty() {
                     return false;
@@ -1377,12 +1380,11 @@ impl ShellView {
         });
         let total_ram_mb: f32 = self.telemetry.values().map(|t| t.ram_mb).sum();
         let weak_table = cx.weak_entity();
-        let on_table_action: Rc<dyn Fn(ServiceTableAction, &mut Window, &mut App) + 'static> =
-            Rc::new(move |action, window, cx| {
-                let _ = weak_table.update(cx, |this, cx| {
-                    this.handle_table_action(action, window, cx);
-                });
+        let on_table_action: ServiceTableActionHandler = Rc::new(move |action, window, cx| {
+            let _ = weak_table.update(cx, |this, cx| {
+                this.handle_table_action(action, window, cx);
             });
+        });
 
         v_flex()
             .size_full()

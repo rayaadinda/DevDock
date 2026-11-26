@@ -16,15 +16,18 @@ use gpui_kit::{
 
 use crate::state::format_ram_mb;
 
+type WindowCallback = Rc<dyn Fn(&mut Window, &mut App) + 'static>;
+type AdoptServicesCallback = Rc<dyn Fn(Vec<ServiceSpec>, &mut Window, &mut App) + 'static>;
+
 /// Sheet view scanning active TCP listeners on Windows for 2-click adoption.
 pub struct DiscoverSheetView {
     processes: Vec<DiscoveredProcess>,
     selected_pids: HashSet<u32>,
     scanning: bool,
     filter_input: Entity<InputState>,
-    on_refresh: Rc<dyn Fn(&mut Window, &mut App) + 'static>,
-    on_adopt: Rc<dyn Fn(Vec<ServiceSpec>, &mut Window, &mut App) + 'static>,
-    on_close: Rc<dyn Fn(&mut Window, &mut App) + 'static>,
+    on_refresh: WindowCallback,
+    on_adopt: AdoptServicesCallback,
+    on_close: WindowCallback,
     _subscriptions: Vec<Subscription>,
 }
 

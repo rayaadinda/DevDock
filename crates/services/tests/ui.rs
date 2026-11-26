@@ -3,8 +3,8 @@ use std::rc::Rc;
 
 use devdock_core::{ServiceHealth, ServiceId, ServiceMode, ServiceSpec, ServiceTelemetry};
 use devdock_services::{
-    ServiceRowViewModel, ServiceTableAction, ServiceTableProps, SortColumn, SortDirection,
-    render_service_table,
+    ServiceRowViewModel, ServiceTableAction, ServiceTableActionHandler, ServiceTableProps,
+    SortColumn, SortDirection, render_service_table,
 };
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
@@ -20,10 +20,9 @@ struct TableHarness {
 impl Render for TableHarness {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let recorded = Rc::clone(&self.actions);
-        let on_action: Rc<dyn Fn(ServiceTableAction, &mut Window, &mut gpui_kit::App) + 'static> =
-            Rc::new(move |action, _, _| {
-                recorded.borrow_mut().push(action);
-            });
+        let on_action: ServiceTableActionHandler = Rc::new(move |action, _, _| {
+            recorded.borrow_mut().push(action);
+        });
         let selected = ServiceId::from("api");
         render_service_table(
             ServiceTableProps::new(

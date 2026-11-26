@@ -19,6 +19,10 @@ use crate::state::{
     format_ports, format_ram_mb, format_uptime, is_start_stop_disabled,
 };
 
+/// Shared callback type invoked by service table user interactions.
+pub type ServiceTableActionHandler =
+    Rc<dyn Fn(ServiceTableAction, &mut Window, &mut App) + 'static>;
+
 /// Props passed into [`render_service_table`] without triggering clippy argument limits.
 #[non_exhaustive]
 pub struct ServiceTableProps<'a> {
@@ -26,7 +30,7 @@ pub struct ServiceTableProps<'a> {
     pub selected_id: Option<&'a ServiceId>,
     pub sort_col: SortColumn,
     pub sort_dir: SortDirection,
-    pub on_action: Rc<dyn Fn(ServiceTableAction, &mut Window, &mut App) + 'static>,
+    pub on_action: ServiceTableActionHandler,
 }
 
 impl<'a> ServiceTableProps<'a> {
@@ -36,7 +40,7 @@ impl<'a> ServiceTableProps<'a> {
         selected_id: Option<&'a ServiceId>,
         sort_col: SortColumn,
         sort_dir: SortDirection,
-        on_action: Rc<dyn Fn(ServiceTableAction, &mut Window, &mut App) + 'static>,
+        on_action: ServiceTableActionHandler,
     ) -> Self {
         Self {
             rows,
@@ -75,7 +79,7 @@ pub fn render_service_table(props: ServiceTableProps<'_>, cx: &App) -> impl Into
 fn render_table_header(
     sort_col: SortColumn,
     sort_dir: SortDirection,
-    on_action: &Rc<dyn Fn(ServiceTableAction, &mut Window, &mut App) + 'static>,
+    on_action: &ServiceTableActionHandler,
     cx: &App,
 ) -> impl IntoElement + use<> {
     h_flex()
@@ -189,7 +193,7 @@ fn sort_button(
     active_col: SortColumn,
     dir: SortDirection,
     right_align: bool,
-    on_action: &Rc<dyn Fn(ServiceTableAction, &mut Window, &mut App) + 'static>,
+    on_action: &ServiceTableActionHandler,
 ) -> Button {
     let on_action = Rc::clone(on_action);
     let mut btn = Button::new(id)
@@ -215,7 +219,7 @@ fn sort_button(
 fn render_service_row(
     row: &ServiceRowViewModel,
     is_selected: bool,
-    on_action: &Rc<dyn Fn(ServiceTableAction, &mut Window, &mut App) + 'static>,
+    on_action: &ServiceTableActionHandler,
     cx: &App,
 ) -> impl IntoElement + use<> {
     let health = row.telemetry.health;

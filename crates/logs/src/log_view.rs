@@ -68,6 +68,8 @@ pub enum LogPanelAction {
     },
 }
 
+type LogPanelActionHandler = Rc<dyn Fn(LogPanelAction, &mut Window, &mut App) + 'static>;
+
 /// Virtualized log stream viewer + generic quick-action & stdin bar for the selected service.
 pub struct LogPanelView {
     service: Option<ServiceSpec>,
@@ -79,7 +81,7 @@ pub struct LogPanelView {
     search_input: Entity<InputState>,
     stdin_input: Entity<InputState>,
     scroll_handle: VirtualListScrollHandle,
-    on_action: Rc<dyn Fn(LogPanelAction, &mut Window, &mut App) + 'static>,
+    on_action: LogPanelActionHandler,
     _subscriptions: Vec<Subscription>,
 }
 

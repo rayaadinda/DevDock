@@ -19,6 +19,10 @@ use gpui_kit::{
     ParentElement as _, Render, Styled as _, Window, div,
 };
 
+type SaveServiceCallback =
+    Rc<dyn Fn(ServiceSpec, Option<ServiceId>, &mut Window, &mut App) + 'static>;
+type CancelCallback = Rc<dyn Fn(&mut Window, &mut App) + 'static>;
+
 /// Modal/sheet view for adding or editing any `ServiceSpec` or picking a starter template.
 pub struct ServiceEditorView {
     editing_id: Option<ServiceId>,
@@ -44,8 +48,8 @@ pub struct ServiceEditorView {
     quick_label_input: Entity<InputState>,
     quick_stdin_input: Entity<InputState>,
     pin_label_input: Entity<InputState>,
-    on_save: Rc<dyn Fn(ServiceSpec, Option<ServiceId>, &mut Window, &mut App) + 'static>,
-    on_cancel: Rc<dyn Fn(&mut Window, &mut App) + 'static>,
+    on_save: SaveServiceCallback,
+    on_cancel: CancelCallback,
 }
 
 impl ServiceEditorView {

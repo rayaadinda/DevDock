@@ -56,6 +56,19 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo build --release -p devdock
 ```
 
+### Packaging & Windows Installer
+
+To build both the portable archive (`DevDock-v<version>-windows-x64-portable.zip`) and the Inno Setup installer (`DevDock-v<version>-windows-x64-setup.exe`) into `dist/` locally:
+
+```powershell
+# Optional: install Inno Setup 6 for .exe installer generation
+winget install JRSoftware.InnoSetup
+
+pwsh -File scripts/build-installer.ps1
+```
+
+Pushing a version tag (for example `git tag v0.1.1 && git push origin v0.1.1`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to run CI checks, build both Windows x64 assets + `SHA256SUMS.txt`, and publish them to a GitHub Release.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

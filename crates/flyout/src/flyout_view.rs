@@ -59,12 +59,14 @@ pub fn compute_flyout_bounds(
     (x, y)
 }
 
+type FlyoutActionHandler = Rc<dyn Fn(FlyoutAction, &mut Window, &mut App) + 'static>;
+
 /// Compact GPUI popover anchored near the clicked Windows 11 taskbar pill.
 pub struct FlyoutView {
     config: WorkspaceConfig,
     telemetry: HashMap<ServiceId, ServiceTelemetry>,
     focused_pill_id: Option<String>,
-    on_action: Rc<dyn Fn(FlyoutAction, &mut Window, &mut App) + 'static>,
+    on_action: FlyoutActionHandler,
 }
 
 impl FlyoutView {
